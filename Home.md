@@ -215,31 +215,33 @@ chain of `MSTrace` structures and keep track of the number of traces.
 
 The `MSTrace` and `MSTraceGroup` data structures:
 
-    typedef struct MSTrace_s {
-      char            network[11];     /* Network designation, NULL terminated */
-      char            station[11];     /* Station designation, NULL terminated */
-      char            location[11];    /* Location designation, NULL terminated */
-      char            channel[11];     /* Channel designation, NULL terminated */
-      char            dataquality;     /* Data quality indicator */
-      char            type;            /* MSTrace type code */
-      hptime_t        starttime;       /* Time of first sample */
-      hptime_t        endtime;         /* Time of last sample */
-      double          samprate;        /* Nominal sample rate (Hz) */
-      int64_t         samplecnt;       /* Number of samples in trace coverage */
-      void           *datasamples;     /* Data samples, 'numsamples' of type 'sampletype'*/
-      int64_t         numsamples;      /* Number of data samples in datasamples */
-      char            sampletype;      /* Sample type code: a, i, f, d */
-      void           *prvtptr;         /* Private pointer for general use */
-      StreamState    *ststate;         /* Stream processing state information */
-      struct MSTrace_s *next;          /* Pointer to next trace */
-    }
-    MSTrace;
+```C
+typedef struct MSTrace_s {
+  char            network[11];     /* Network designation, NULL terminated */
+  char            station[11];     /* Station designation, NULL terminated */
+  char            location[11];    /* Location designation, NULL terminated */
+  char            channel[11];     /* Channel designation, NULL terminated */
+  char            dataquality;     /* Data quality indicator */
+  char            type;            /* MSTrace type code */
+  hptime_t        starttime;       /* Time of first sample */
+  hptime_t        endtime;         /* Time of last sample */
+  double          samprate;        /* Nominal sample rate (Hz) */
+  int64_t         samplecnt;       /* Number of samples in trace coverage */
+  void           *datasamples;     /* Data samples, 'numsamples' of type 'sampletype'*/
+  int64_t         numsamples;      /* Number of data samples in datasamples */
+  char            sampletype;      /* Sample type code: a, i, f, d */
+  void           *prvtptr;         /* Private pointer for general use */
+  StreamState    *ststate;         /* Stream processing state information */
+  struct MSTrace_s *next;          /* Pointer to next trace */
+}
+MSTrace;
 
-    typedef struct MSTraceGroup_s {
-      int32_t           numtraces;     /* Number of MSTraces in the trace chain */
-      struct MSTrace_s *traces;        /* Root of the trace chain */
-    }
-    MSTraceGroup;
+typedef struct MSTraceGroup_s {
+  int32_t           numtraces;     /* Number of MSTraces in the trace chain */
+  struct MSTrace_s *traces;        /* Root of the trace chain */
+}
+MSTraceGroup;
+```
 
 Explanation of fields:
 
@@ -369,50 +371,54 @@ msr_parse(3).
 
 Skeleton code for reading a file with ms_readmsr(3):
 
-    main() {
-      MSRecord *msr = NULL;
-      int retcode;
+```C
+main() {
+  MSRecord *msr = NULL;
+  int retcode;
     
-      while ( (retcode = msr_readmsr (&msr, filename, 0, NULL, NULL, 1, 0, verbose)) == MS_NOERROR )
-        {
-           /* Do something with the record here, e.g. print */
-           msr_print (msr, verbose);
-        }
+  while ( (retcode = msr_readmsr (&msr, filename, 0, NULL, NULL, 1, 0, verbose)) == MS_NOERROR )
+  {
+    /* Do something with the record here, e.g. print */
+    msr_print (msr, verbose);
+  }
+
+  if ( retcode != MS_ENDOFFILE )
+    ms_log (2, "Cannot read %s: %s\n", filename, ms_errorstr(retcode));
     
-      if ( retcode != MS_ENDOFFILE )
-        ms_log (2, "Cannot read %s: %s\n", filename, ms_errorstr(retcode));
-    
-      /* Cleanup memory and close file */
-      ms_readmsr (&msr, NULL, 0, NULL, NULL, 0, 0);
-    }
+  /* Cleanup memory and close file */
+  ms_readmsr (&msr, NULL, 0, NULL, NULL, 0, 0);
+}
+```
 
 For reading two files with ms_readtraces(3):
 
-    main() {
-      MSTraceGroup *mstg = NULL;
-      int retcode;
+```C
+main() {
+  MSTraceGroup *mstg = NULL;
+  int retcode;
+
+  retcode = ms_readtraces (&mstg, filename, 0, -1.0, -1.0, 0, 1, 0, verbose);
+
+  if ( retcode != MS_ENDOFFILE )
+    ms_log (2, "Cannot read %s: %s\n", filename, ms_errorstr(retcode));
+
+  retcode = ms_readtraces (&mstg, filename2, 0, -1.0, -1.0, 0, 1, 0, verbose);
+
+  if ( retcode != MS_ENDOFFILE )
+    ms_log (2, "Cannot read %s: %s\n", filename2, ms_errorstr(retcode));
+
+  if ( ! mstg )
+  {
+    fprintf (stderr, "Error reading file\\n");
+    return -1;
+  }
+
+  /* Do something with the traces here, e.g. print */
+  mst_printtracelist (mstg, 0, verbose, 0);
     
-      retcode = ms_readtraces (&mstg, filename, 0, -1.0, -1.0, 0, 1, 0, verbose);
-    
-      if ( retcode != MS_ENDOFFILE )
-        ms_log (2, "Cannot read %s: %s\n", filename, ms_errorstr(retcode));
-    
-      retcode = ms_readtraces (&mstg, filename2, 0, -1.0, -1.0, 0, 1, 0, verbose);
-    
-      if ( retcode != MS_ENDOFFILE )
-        ms_log (2, "Cannot read %s: %s\n", filename2, ms_errorstr(retcode));
-    
-      if ( ! mstg )
-        {
-          fprintf (stderr, "Error reading file\\n");
-          return -1;
-        }
-    
-      /* Do something with the traces here, e.g. print */
-      mst_printtracelist (mstg, 0, verbose, 0);
-    
-      mst_freegroup (&mstg);
-    }
+  mst_freegroup (&mstg);
+}
+```
 
 Another common task is to create (pack) Mini-SEED records. The library
 supports packing of Mini-SEED either from MSRecord structures, MSTrace
@@ -430,32 +436,34 @@ exceptions, of the header in the final data records.
 Skeleton code for creating (packing) and writing Mini-SEED records to
 a file with mst_writemseed(3):
 
-    main() {
-      int precords;
-      int verbose = 0;
-      char msfile = "output.mseed";
-      MSTrace *mst;
+```C
+main() {
+  int precords;
+  int verbose = 0;
+  char msfile = "output.mseed";
+  MSTrace *mst;
 
-      mst = mst_init (NULL);
+  mst = mst_init (NULL);
 
-      /* Populate MSTrace values */
-      strcpy (mst->network, "XX");
-      strcpy (mst->station, "TEST");
-      strcpy (mst->channel, "BHE");
-      mst->starttime = ms_seedtimestr2hptime ("2004,350,00:00:00.000000");
-      mst->samprate = 40.0;
+  /* Populate MSTrace values */
+  strcpy (mst->network, "XX");
+  strcpy (mst->station, "TEST");
+  strcpy (mst->channel, "BHE");
+  mst->starttime = ms_seedtimestr2hptime ("2004,350,00:00:00.000000");
+  mst->samprate = 40.0;
 
-      mst->datasamples = dataptr; /* pointer to 32-bit integer data samples */
-      mst->numsamples = 1234;
-      mst->sampletype = 'i';      /* declare type to be 32-bit integers */
+  mst->datasamples = dataptr; /* pointer to 32-bit integer data samples */
+  mst->numsamples = 1234;
+  mst->sampletype = 'i';      /* declare type to be 32-bit integers */
 
-      /* Write 4096 byte, big-endian records, using Steim-2 compression */
-      precords = mst_writemseed (mst, msfile, 1, 4096, DE_STEIM2, 1, verbose);
-    
-      ms_log (0, "Wrote %d records to %s\n", precords, msfile);
-    
-      /* Disconnect datasamples pointer, otherwise mst_free() will free it */
-      mst->datasamples = NULL;
-    
-      mst_free (&mst);
-    }
+  /* Write 4096 byte, big-endian records, using Steim-2 compression */
+  precords = mst_writemseed (mst, msfile, 1, 4096, DE_STEIM2, 1, verbose);
+
+  ms_log (0, "Wrote %d records to %s\n", precords, msfile);
+
+  /* Disconnect datasamples pointer, otherwise mst_free() will free it */
+  mst->datasamples = NULL;
+
+  mst_free (&mst);
+}
+```
