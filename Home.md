@@ -63,39 +63,41 @@ precision floating point value.
 
 The `MSRecord` data structure:
 
-    typedef struct MSRecord_s {
-      char           *record;            /* Mini-SEED record */
-      int32_t         reclen;            /* Length of Mini-SEED record in bytes */
-  
-      /* Pointers to SEED data record structures */
-      struct fsdh_s      *fsdh;          /* Fixed Section of Data Header */
-      struct BlktLink    *blkts;         /* Root of blockette chain */
-      struct blkt_100_s  *Blkt100;       /* Blockette 100, if present */
-      struct blkt_1000_s *Blkt1000;      /* Blockette 1000, if present */
-      struct blkt_1001_s *Blkt1001;      /* Blockette 1001, if present */
-  
-      /* Common header fields in accessible form */
-      int32_t         sequence_number;   /* SEED record sequence number */
-      char            dataquality;       /* Data quality indicator */
-      char            network[11];       /* Network designation, NULL terminated */
-      char            station[11];       /* Station designation, NULL terminated */
-      char            location[11];      /* Location designation, NULL terminated */
-      char            channel[11];       /* Channel designation, NULL terminated */
-      hptime_t        starttime;         /* Record start time, corrected (first sample) */
-      double          samprate;          /* Nominal sample rate (Hz) */
-      int64_t         samplecnt;         /* Number of samples in record */
-      int8_t          encoding;          /* Data encoding format */
-      int8_t          byteorder;         /* Byte order of record */
-  
-      /* Data sample fields */
-      void           *datasamples;       /* Data samples, 'numsamples' of type 'sampletype'*/
-      int64_t         numsamples;        /* Number of data samples in datasamples */
-      char            sampletype;        /* Sample type code: a, i, f, d */
-    
-      /* Stream oriented state information */
-      StreamState    *ststate;           /* Stream processing state information */
-    }
-    MSRecord;
+```C
+typedef struct MSRecord_s {
+  char           *record;            /* Mini-SEED record */
+  int32_t         reclen;            /* Length of Mini-SEED record in bytes */
+
+  /* Pointers to SEED data record structures */
+  struct fsdh_s      *fsdh;          /* Fixed Section of Data Header */
+  struct BlktLink    *blkts;         /* Root of blockette chain */
+  struct blkt_100_s  *Blkt100;       /* Blockette 100, if present */
+  struct blkt_1000_s *Blkt1000;      /* Blockette 1000, if present */
+  struct blkt_1001_s *Blkt1001;      /* Blockette 1001, if present */
+
+  /* Common header fields in accessible form */
+  int32_t         sequence_number;   /* SEED record sequence number */
+  char            dataquality;       /* Data quality indicator */
+  char            network[11];       /* Network designation, NULL terminated */
+  char            station[11];       /* Station designation, NULL terminated */
+  char            location[11];      /* Location designation, NULL terminated */
+  char            channel[11];       /* Channel designation, NULL terminated */
+  hptime_t        starttime;         /* Record start time, corrected (first sample) */
+  double          samprate;          /* Nominal sample rate (Hz) */
+  int64_t         samplecnt;         /* Number of samples in record */
+  int8_t          encoding;          /* Data encoding format */
+  int8_t          byteorder;         /* Byte order of record */
+
+  /* Data sample fields */
+  void           *datasamples;       /* Data samples, 'numsamples' of type 'sampletype'*/
+  int64_t         numsamples;        /* Number of data samples in datasamples */
+  char            sampletype;        /* Sample type code: a, i, f, d */
+
+  /* Stream oriented state information */
+  StreamState    *ststate;           /* Stream processing state information */
+}
+MSRecord;
+```
 
 ## Explanation of fields:
 
